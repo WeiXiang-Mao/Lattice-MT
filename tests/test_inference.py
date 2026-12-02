@@ -1,12 +1,14 @@
 import hashlib
+import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import numpy as np
+from huggingface_hub.utils import EntryNotFoundError
 from sklearn.base import clone
 from sklearn.exceptions import NotFittedError
 
@@ -51,21 +53,43 @@ class CheckpointTest(unittest.TestCase):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "model.pt"
             path.write_bytes(payload)
+            manifest_path = path.with_name("config.json")
+            manifest_path.write_text(json.dumps({
+                "model": "test",
+                "checkpoint": {"filename": path.name, "sha256": digest},
+            }), encoding="utf-8")
             self.assertEqual(load_checkpoint_path(recipe, model_path=path), path)
-            with patch("huggingface_hub.hf_hub_download", return_value=str(path)) as download:
+            with patch("huggingface_hub.hf_hub_download", side_effect=[manifest_path, path]) as download:
                 self.assertEqual(load_checkpoint_path(recipe), path)
-                download.assert_called_once_with(
-                    repo_id="hachure-ai/Lattice-MT", filename="model.pt", revision="main"
-                )
-                download.reset_mock()
+                self.assertEqual(download.call_args_list, [
+                    call(repo_id="hachure-ai/Lattice-MT", filename="config.json", revision="main"),
+                    call(repo_id="hachure-ai/Lattice-MT", filename="model.pt", revision="main"),
+                ])
+            with patch("huggingface_hub.hf_hub_download", side_effect=[EntryNotFoundError("Missing manifest"), path]) as download:
                 resolved = load_checkpoint_path(recipe, repo_id="example/weights", revision="v1")
                 self.assertEqual(resolved, path)
-                download.assert_called_once_with(repo_id="example/weights", filename="model.pt", revision="v1")
-                path.write_bytes(b"wrong checkpoint")
-                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
-                    load_checkpoint_path(recipe, repo_id="example/weights", revision="v1")
+                self.assertEqual(download.call_args_list, [
+                    call(repo_id="example/weights", filename="config.json", revision="v1"),
+                    call(repo_id="example/weights", filename="model.pt", revision="v1"),
+                ])
+            path.write_bytes(b"wrong checkpoint")
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                load_checkpoint_path(recipe, model_path=path)
             with self.assertRaisesRegex(ValueError, "both repo_id and revision"):
                 load_checkpoint_path(recipe, repo_id="example/weights")
+
+    def test_mismatched_hub_manifest_is_rejected_before_downloading_weights(self):
+        with TemporaryDirectory() as folder:
+            manifest_path = Path(folder) / "config.json"
+            manifest_path.write_text(json.dumps({
+                "checkpoint": {"filename": "lattice-mt.pt", "sha256": "0" * 64},
+            }), encoding="utf-8")
+            with patch("huggingface_hub.hf_hub_download", return_value=manifest_path) as download:
+                with self.assertRaisesRegex(ValueError, "does not match the expected checkpoint"):
+                    load_checkpoint_path(resolve_recipe())
+                download.assert_called_once_with(
+                    repo_id="hachure-ai/Lattice-MT", filename="config.json", revision="main"
+                )
 
 
 class InferenceTest(unittest.TestCase):

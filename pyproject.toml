@@ -8,6 +8,7 @@ dynamic = ["version"]
 description = "A tabular foundation model for joint multi-target prediction"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "Apache-2.0 AND BSD-3-Clause AND MIT"
 keywords = ["tabular data", "foundation model", "multi-output", "in-context learning"]
 dependencies = [
     "torch>=2.7",
@@ -21,11 +22,17 @@ dependencies = [
     "huggingface-hub>=0.23",
 ]
 license-files = [
+    "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "licenses/*",
     "src/lattice_mt/_sklearn/lattice_preprocessing/LICENSE",
     "src/lattice_mt/_sklearn/lattice_preprocessing/NOTICE",
 ]
+
+[project.urls]
+Repository = "https://github.com/hachure-ai/Lattice-MT"
+Checkpoints = "https://huggingface.co/hachure-ai/Lattice-MT"
+Paper = "https://arxiv.org/abs/2612.02229"
 
 [tool.hatch.version]
 path = "src/lattice_mt/__about__.py"
@@ -34,4 +41,4 @@ path = "src/lattice_mt/__about__.py"
 packages = ["src/lattice_mt"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["src/lattice_mt", "examples", "tests", "licenses", "README.md", "THIRD_PARTY_NOTICES.md"]
+only-include = ["src/lattice_mt", "examples", "tests", "licenses", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"]

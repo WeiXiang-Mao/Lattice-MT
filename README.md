@@ -10,13 +10,20 @@ predicts from labeled examples in context.
 ## Installation
 
 Lattice-MT requires Python 3.11 or later and PyTorch 2.7 or later. Install the
-PyTorch build for your hardware, then install the package from this checkout.
+PyTorch build for your hardware, then clone and install Lattice-MT.
 
 ```bash
+git clone https://github.com/hachure-ai/Lattice-MT.git
+cd Lattice-MT
 python -m pip install -e .
 ```
 
 ## Quick start
+
+For a private checkpoint repository, sign in with `hf auth login` or set
+`HF_TOKEN` to a token with read access to the weights. The first call to `fit`
+downloads and caches the checkpoint. For a local checkpoint, pass
+`model_path="/path/to/lattice-mt.pt"` to the estimator.
 
 ```python
 import numpy as np
@@ -30,7 +37,6 @@ Y[:, 0] = np.where(X[:32, 0] > 0, "high", "low")
 Y[:, 1] = X[:32, 1] - X[:32, 2]
 
 model = LatticeMT(
-    model_path="/path/to/lattice-mt.pt",
     target_types=["classification", "regression"],
     target_names=["level", "amount"],
     group_size=8,
@@ -66,10 +72,10 @@ for a prediction without fitting again with `model.predict(X_query, group_size=4
 
 Lattice-MT resolves `lattice-mt.pt` from the
 [official Hugging Face repository](https://huggingface.co/hachure-ai/Lattice-MT)
-at the first fit. The loader uses the Hub cache and checks each file against
-the catalog's SHA-256 before loading. Pass `revision` to select a release tag
-or commit, or pass `repo_id` and `revision` to use a mirror. Use `model_path`
-for offline inference or while the Hub weights are being prepared.
+at the first fit. The loader reads the release manifest in `config.json`
+when available and checks the downloaded weights against the catalog's
+SHA-256. Pass `revision` to select a release tag or commit, or pass `repo_id`
+and `revision` to use a mirror. Use `model_path` for offline inference.
 `resolve_recipe(group_size)` returns the chosen
 recipe and checksum.
 
@@ -80,9 +86,14 @@ or `python examples/02_target_groups.py`. Run the unit tests with
 `python -m unittest discover -s tests -v`. Set `LATTICE_MT_TEST_CHECKPOINT` to
 an absolute path to `lattice-mt.pt` to include the real-weight CPU test.
 
-## Citation and acknowledgements
+## Citation
 
 Cite *Lattice: From Tabular Foundation Models to General-Purpose Predictive
-Systems* ([arXiv:2612.02229](https://arxiv.org/abs/2612.02229)). See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component licenses and
-attribution. Pretrained checkpoints carry their own terms.
+Systems* ([arXiv:2612.02229](https://arxiv.org/abs/2612.02229)).
+
+## License and acknowledgements
+
+The Lattice-MT code is licensed under the [Apache License 2.0](LICENSE).
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component licenses
+and attribution. The pretrained checkpoint is distributed separately through
+[Hugging Face](https://huggingface.co/hachure-ai/Lattice-MT).
