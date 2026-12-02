@@ -81,23 +81,6 @@ averaging, and regression outputs are averaged on the original target scales.
 Set `group_size` at construction or override it for a prediction without fitting
 again, for example `model.predict(X_query, group_size=4)`.
 
-## Results
-
-The technical report evaluates the same frozen checkpoint across four group
-sizes and selects `group_size=2` on training data. Classification scores are
-averaged over 25 multi-dimensional classification (MDC) datasets. Average
-relative RMSE (aRRMSE) is reported over 18 multi-target regression (MTR)
-datasets. The last two columns show geometric mean times for context setup and
-the first prediction over 24 MDC and 18 MTR datasets.
-[Technical report, Table 8](https://arxiv.org/html/2612.02229v1#S4.SS3)
-
-| `group_size` | Hamming score ↑ | Macro-F1 ↑ | aRRMSE ↓ | MDC time ↓ | MTR time ↓ |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `2` | **83.36%** | 65.87% | **0.5004** | 12.51 s | 6.70 s |
-| `4` | 83.26% | **65.94%** | 0.5026 | 8.95 s | 4.69 s |
-| `8` | 83.12% | 65.38% | 0.5023 | 6.94 s | 3.95 s |
-| `"all"` | 82.89% | 65.03% | 0.5073 | **6.51 s** | **3.82 s** |
-
 ## Checkpoint
 
 The Hugging Face repository hosts `lattice-mt.pt`, the 18.0M-parameter FP32
