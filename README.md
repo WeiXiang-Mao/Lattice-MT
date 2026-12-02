@@ -6,7 +6,10 @@ table, including both target types in a single call. It shares computation
 across targets within each group and learns from labeled rows supplied in context
 with frozen pretrained weights.
 
-[Technical report](https://arxiv.org/abs/2612.02229) · [Model card and checkpoint](https://huggingface.co/hachure-ai/Lattice-MT) · [Lattice](https://github.com/hachure-ai/Lattice)
+[Technical report](https://arxiv.org/abs/2612.02229) · [Model card and checkpoint](https://huggingface.co/hachure-ai/Lattice-MT) · [Lattice for single-target prediction](https://github.com/hachure-ai/Lattice)
+
+Use [Lattice](https://github.com/hachure-ai/Lattice) for single-target
+classification or regression with `LatticeClassifier` and `LatticeRegressor`.
 
 ## Installation
 
