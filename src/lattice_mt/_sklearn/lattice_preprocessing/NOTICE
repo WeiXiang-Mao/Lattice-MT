@@ -1,0 +1,7 @@
+NVIDIA structured-data-models
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Licensed under the Apache License, Version 2.0.
+
+The numerical transforms are modified for standalone tensor and NumPy
+preprocessing and ensemble inference. The target-category shift is adapted for
+prealigned, integer-coded target labels.
