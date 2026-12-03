@@ -1,4 +1,9 @@
-# Lattice-MT
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/lattice-mt-lockup-dark.svg">
+    <img src="docs/lattice-mt-lockup.svg" alt="Lattice-MT" height="90">
+  </picture>
+</p>
 
 **A tabular foundation model for joint multi-target prediction.** Lattice-MT
 predicts multiple classification and regression targets from the same feature
