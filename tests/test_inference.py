@@ -117,12 +117,13 @@ class InferenceTest(unittest.TestCase):
             return forward(**kwargs)
 
         with patch.object(network, "forward_with_cache", side_effect=record_forward):
-            larger = model.predict(query, query_chunk_size=512)
-            self.assertEqual(set(chunk_rows), {257})
+            limited = model.predict(query, query_chunk_size=256)
+            members = resolve_recipe()["common"]["ensemble_members"]
+            self.assertEqual(chunk_rows, [256, 1] * members)
             chunk_rows.clear()
             default = model.predict_multi_target(query).prediction
-            self.assertEqual(set(chunk_rows), {256, 1})
-        np.testing.assert_allclose(larger.astype(float), default.astype(float), atol=1e-5, rtol=1e-5)
+            self.assertEqual(chunk_rows, [257] * members)
+        np.testing.assert_allclose(limited.astype(float), default.astype(float), atol=1e-5, rtol=1e-5)
 
     def test_estimator_can_be_cloned_before_fit(self):
         original = LatticeMT(target_types=["classification", "regression"], group_size=4)

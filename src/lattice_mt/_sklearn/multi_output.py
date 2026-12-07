@@ -107,7 +107,7 @@ class LatticeMT(BaseEstimator):
         recipe = spec["second"]
         settings = spec["common"]
         if query_chunk_size is None:
-            query_chunk_size = settings["query_chunk_size"]
+            query_chunk_size = len(X)
         elif isinstance(query_chunk_size, Integral) and not isinstance(query_chunk_size, bool) and query_chunk_size > 0:
             query_chunk_size = int(query_chunk_size)
         else:

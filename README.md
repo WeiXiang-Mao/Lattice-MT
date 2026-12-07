@@ -161,10 +161,9 @@ If the checkpoint requires authentication, sign in with `hf auth login` or set
 `group_size` can be overridden per prediction, for example
 `model.predict(X_query, group_size=4)`, without fitting again.
 
-Both methods accept a positive integer `query_chunk_size` to set the maximum
-number of query rows per chunk for that call. The recipes default to 256.
-For example, `model.predict(X_query, query_chunk_size=1024)` allows larger
-chunks when the existing batch limits permit them.
+By default, both methods process all query rows together when the existing
+batch limits permit. To cap the number of query rows per chunk for one call,
+pass a positive integer, e.g. `model.predict(X_query, query_chunk_size=256)`.
 
 ### `resolve_recipe(group_size)`
 
