@@ -93,6 +93,37 @@ class CheckpointTest(unittest.TestCase):
 
 
 class InferenceTest(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("LATTICE_MT_TEST_CHECKPOINT"), "Requires the Lattice-MT checkpoint")
+    def test_query_chunk_size_override_is_per_call(self):
+        rng = np.random.default_rng(7)
+        X = rng.normal(size=(20, 2))
+        query = rng.normal(size=(257, 2))
+        model = LatticeMT(
+            target_types=["regression"],
+            model_path=os.environ["LATTICE_MT_TEST_CHECKPOINT"],
+            device="cpu",
+        ).fit(X, X[:, :1])
+        for invalid in (0, -1, True, 2.5):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "query_chunk_size"):
+                model.predict(query, query_chunk_size=invalid)
+
+        network = model._support_.model_
+        forward = network.forward_with_cache
+        chunk_rows = []
+
+        def record_forward(**kwargs):
+            if "X_test" in kwargs:
+                chunk_rows.append(kwargs["X_test"].shape[1])
+            return forward(**kwargs)
+
+        with patch.object(network, "forward_with_cache", side_effect=record_forward):
+            larger = model.predict(query, query_chunk_size=512)
+            self.assertEqual(set(chunk_rows), {257})
+            chunk_rows.clear()
+            default = model.predict_multi_target(query).prediction
+            self.assertEqual(set(chunk_rows), {256, 1})
+        np.testing.assert_allclose(larger.astype(float), default.astype(float), atol=1e-5, rtol=1e-5)
+
     def test_estimator_can_be_cloned_before_fit(self):
         original = LatticeMT(target_types=["classification", "regression"], group_size=4)
         model = clone(original)

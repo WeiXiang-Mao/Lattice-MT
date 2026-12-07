@@ -155,11 +155,16 @@ If the checkpoint requires authentication, sign in with `hf auth login` or set
 | Method | Returns |
 | --- | --- |
 | `fit(X, y)` | `self`, with the labeled context prepared and the checkpoint loaded |
-| `predict(X, *, group_size=None)` | `(n_query, n_targets)` matrix of labels and point predictions |
-| `predict_multi_target(X, *, group_size=None)` | `MultiTargetPrediction` with `prediction`, `target_matrices`, `quantiles` and `metadata` |
+| `predict(X, *, group_size=None, query_chunk_size=None)` | `(n_query, n_targets)` matrix of labels and point predictions |
+| `predict_multi_target(X, *, group_size=None, query_chunk_size=None)` | `MultiTargetPrediction` with `prediction`, `target_matrices`, `quantiles` and `metadata` |
 
 `group_size` can be overridden per prediction, for example
 `model.predict(X_query, group_size=4)`, without fitting again.
+
+Both methods accept a positive integer `query_chunk_size` to set the maximum
+number of query rows per chunk for that call. The recipes default to 256.
+For example, `model.predict(X_query, query_chunk_size=1024)` allows larger
+chunks when the existing batch limits permit them.
 
 ### `resolve_recipe(group_size)`
 

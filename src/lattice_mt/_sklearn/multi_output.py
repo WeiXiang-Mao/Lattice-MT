@@ -2,6 +2,7 @@
 
 import copy
 import math
+from numbers import Integral
 
 import numpy as np
 import torch
@@ -94,7 +95,7 @@ class LatticeMT(BaseEstimator):
         self.n_features_in_ = np.shape(X_fit)[1]
         return self
 
-    def predict_multi_target(self, X, *, group_size=None):
+    def predict_multi_target(self, X, *, group_size=None, query_chunk_size=None):
         """Return predictions, per-target matrices and regression quantiles."""
         check_is_fitted(self, "_support_")
         if np.ndim(X) != 2 or np.shape(X)[1] != self.n_features_in_ or not len(X):
@@ -105,6 +106,12 @@ class LatticeMT(BaseEstimator):
         spec = self._recipe_ if group_size is None else resolve_recipe(group_size)
         recipe = spec["second"]
         settings = spec["common"]
+        if query_chunk_size is None:
+            query_chunk_size = settings["query_chunk_size"]
+        elif isinstance(query_chunk_size, Integral) and not isinstance(query_chunk_size, bool) and query_chunk_size > 0:
+            query_chunk_size = int(query_chunk_size)
+        else:
+            raise ValueError("query_chunk_size must be a positive integer")
         members = settings["ensemble_members"]
         support = self._support_
         features = MemberFeatures(
@@ -134,7 +141,7 @@ class LatticeMT(BaseEstimator):
                 jobs,
                 fallback=predict_member,
                 batch_size=settings["member_batch_size"],
-                query_chunk_size=settings["query_chunk_size"],
+                query_chunk_size=query_chunk_size,
                 support_chunk_size=settings["support_chunk_size"],
                 max_batch_cells=settings["max_batch_cells"],
             )
@@ -175,6 +182,6 @@ class LatticeMT(BaseEstimator):
             ),
         )
 
-    def predict(self, X, *, group_size=None):
+    def predict(self, X, *, group_size=None, query_chunk_size=None):
         """Return a matrix of labels and point predictions."""
-        return self.predict_multi_target(X, group_size=group_size).prediction
+        return self.predict_multi_target(X, group_size=group_size, query_chunk_size=query_chunk_size).prediction
